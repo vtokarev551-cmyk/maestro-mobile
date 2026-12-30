@@ -1,0 +1,19 @@
+; MAESTRO MISHA
+config_version=5
+
+[application]
+config/name="MAESTRO MISHA"
+run/main_scene="res://scenes/main.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+[autoload]
+Network="*res://scripts/network.gd"
+GameSystems="*res://scripts/game_systems.gd"
