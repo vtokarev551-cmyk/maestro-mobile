@@ -76,7 +76,7 @@ jobs:
               archive.extractall("android/build")
           marker = "android/.build_version"
           with open(marker, "w", encoding="utf-8") as file:
-              file.write("4.4.1.stable\n")
+              file.write("4.4.1.stable\\n")
           if not os.path.isdir("android/build"):
               raise SystemExit("Android Gradle template was not extracted")
           print("Android Gradle template extracted into android/build")
@@ -87,6 +87,14 @@ jobs:
         shell: bash
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
           godot --headless --editor --path . --quit
 
       - name: Export APK
