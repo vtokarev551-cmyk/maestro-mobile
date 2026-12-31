@@ -40,8 +40,9 @@ jobs:
       - name: Install Godot export templates
         uses: chickensoft-games/setup-godot@v2
         with:
-          godot-version: 4.4.1
+          version: 4.4.1
           use-dotnet: false
+          include-templates: true
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
