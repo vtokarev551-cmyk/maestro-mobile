@@ -9,6 +9,7 @@ on:
       - '**.tscn'
       - '**.tres'
       - 'project.godot'
+      - 'export_presets.cfg'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -61,18 +62,45 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Install Godot Gradle build template into project
+        shell: bash
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          test -f "$TEMPLATE_DIR/android_source.zip"
+          mkdir -p android/build
+          python3 - <<'PY'
+          import os, zipfile
+          source = os.path.expanduser("~/.local/share/godot/export_templates/4.4.1.stable/android_source.zip")
+          with zipfile.ZipFile(source) as archive:
+              archive.extractall("android/build")
+          marker = "android/.build_version"
+          with open(marker, "w", encoding="utf-8") as file:
+              file.write("4.4.1.stable\\n")
+          if not os.path.isdir("android/build"):
+              raise SystemExit("Android Gradle template was not extracted")
+          print("Android Gradle template extracted into android/build")
+          PY
+          test -n "$(find android/build -mindepth 1 -maxdepth 2 -print -quit)"
+
+      - name: Import and validate project
+        shell: bash
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          godot --headless --editor --path . --quit
+
       - name: Export APK
         shell: bash
+        working-directory: ${{ steps.project.outputs.dir }}
         run: |
           mkdir -p build
-          godot --headless --editor --path "${{ steps.project.outputs.dir }}" --install-android-build-template --quit
-          godot --headless --editor --path "${{ steps.project.outputs.dir }}" --quit
-          godot --headless --path "${{ steps.project.outputs.dir }}" --export-debug "Android" "$GITHUB_WORKSPACE/build/MAESTRO_MISHA.apk"
+          godot --headless --path . --export-debug "Android" "$GITHUB_WORKSPACE/${{ steps.project.outputs.dir }}/build/MAESTRO_MISHA.apk"
+          test -s build/MAESTRO_MISHA.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MAESTRO-MISHA-Android-APK
-          path: build/MAESTRO_MISHA.apk
+          path: ${{ steps.project.outputs.dir }}/build/MAESTRO_MISHA.apk
           if-no-files-found: error
           retention-days: 14
