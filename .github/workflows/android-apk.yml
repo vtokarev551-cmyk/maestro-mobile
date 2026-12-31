@@ -65,7 +65,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p build
-          godot --headless --path "${{ steps.project.outputs.dir }}" --editor --quit
+          godot --headless --editor --path "${{ steps.project.outputs.dir }}" --install-android-build-template --quit
+          godot --headless --editor --path "${{ steps.project.outputs.dir }}" --quit
           godot --headless --path "${{ steps.project.outputs.dir }}" --export-debug "Android" "$GITHUB_WORKSPACE/build/MAESTRO_MISHA.apk"
 
       - name: Upload APK
