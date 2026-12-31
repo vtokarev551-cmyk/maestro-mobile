@@ -76,7 +76,7 @@ jobs:
               archive.extractall("android/build")
           marker = "android/.build_version"
           with open(marker, "w", encoding="utf-8") as file:
-              file.write("4.4.1.stable\\n")
+              file.write("4.4.1.stable\n")
           if not os.path.isdir("android/build"):
               raise SystemExit("Android Gradle template was not extracted")
           print("Android Gradle template extracted into android/build")
